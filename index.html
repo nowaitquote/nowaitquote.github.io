@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NoWaitQuote demo</title>
+<meta name="claude:search" content="A NoWaitQuote demo: an instant-quote calculator for a made-up pressure washing company. A homeowner picks services like house washing, driveway cleaning, roof soft washing and windows, sets sizes, and sees a live price range, then requests a booking. Below, the owner's view shows the lead alert and editable pricing rules. Similar to an online estimate widget or price calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday business tool, confident and clean
+   IDEA a fresh-washed driveway: stripes of clean concrete next to grime, water blue on white
+   PICTURE a house whose surfaces turn clean as services are picked, with the live price range large
+   COLOUR white ground, water blue #0a63d1 dominant, aqua #12b5c9 support, lime #b8e62e accent; night #0b1420
+   TYPE Archivo 800 display + Inter text
+   LAYOUT laptop: services left, sticky result card right; phone: title, result, services stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1420);--ink:light-dark(#0d1b2a,#e8eef6);--mut:light-dark(#4a5a6e,#9fb0c4);--line:light-dark(#d9e2ec,#22324a);--panel:light-dark(#f2f7fc,#111d2e);--blue:light-dark(#0a63d1,#4b97f5);--aqua:#12b5c9;--lime:#b8e62e;--grime:light-dark(#8d8b7f,#5d5b52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,input,select{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--blue);color:#fff;padding-block:14px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.brand{font-family:Archivo,sans-serif;font-weight:800;font-size:20px}
+.note{font-size:14px;opacity:.9}
+</style>
+<header class="top band"><div class="wrap"><span class="brand">Bluebonnet Wash Co.</span><span class="note">A NoWaitQuote demo: made-up company, sample prices. Nothing you type is sent anywhere. Questions: nowaitquote@gmail.com</span></div></header>
+
+<style>
+.calc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;align-items:start}
+.calc h1{font-size:clamp(32px,4vw,46px);font-weight:800;margin-bottom:8px}
+.lead{color:var(--mut);margin:0 0 20px;max-width:60ch}
+.svc{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;background:var(--bg);transition:border-color .2s,background .2s}
+.svc.on{border-color:var(--blue);background:var(--panel)}
+.svc label.head{display:flex;gap:12px;align-items:center;cursor:pointer;min-height:44px}
+.svc input[type=checkbox]{width:22px;height:22px;accent-color:var(--blue);flex:none}
+.svc .name{font-weight:600}
+.svc .from{margin-left:auto;color:var(--mut);font-size:14px;white-space:nowrap}
+.opts{display:none;padding:8px 0 4px 34px;gap:10px 16px;flex-wrap:wrap;align-items:center}
+.svc.on .opts{display:flex}
+.opts label{font-size:14px;color:var(--mut)}
+.opts input[type=range]{width:min(260px,100%);accent-color:var(--blue)}
+.opts output{font-weight:600;white-space:nowrap}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--ink);padding:8px 14px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.num{width:96px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.card{position:sticky;top:16px;border-radius:20px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.fig{position:relative;height:230px;background:linear-gradient(var(--aqua),color-mix(in srgb,var(--aqua) 30%,var(--bg)))}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.res{padding:18px 20px 20px}
+.res .lbl{color:var(--mut);font-size:14px}
+.price{font-family:Archivo,sans-serif;font-weight:800;font-size:clamp(38px,5vw,54px);line-height:1;letter-spacing:-.02em;white-space:nowrap;margin:4px 0 6px}
+.lines{list-style:none;padding:0;margin:10px 0 14px;font-size:15px}
+.lines li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.lines li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.disc{color:var(--blue);font-weight:600}
+.cta{width:100%;min-height:50px;border:0;border-radius:12px;background:var(--lime);color:#0d1b2a;font-weight:700;cursor:pointer;font-size:17px}
+.cta:disabled{opacity:.5;cursor:not-allowed}
+.small{font-size:13px;color:var(--mut);margin-top:8px}
+form.book{display:none;padding:0 20px 20px;gap:10px}
+form.book.show{display:grid}
+form.book input{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.done{display:none;padding:0 20px 20px}
+.done.show{display:block}
+@media(max-width:860px){.calc{grid-template-columns:minmax(0,1fr)}.card{position:relative;top:0;order:-1}}
+</style>
+<main class="band"><div class="wrap calc">
+<section>
+<h1>Get your exterior cleaning price in 30 seconds</h1>
+<p class="lead">Pick what you need cleaned and set the size. Your price range updates as you go, and you can book a visit right from here.</p>
+<div id="svcs"></div>
+</section>
+<aside class="card" aria-live="polite">
+<div class="fig"><svg id="house" viewBox="0 0 400 230" preserveAspectRatio="xMidYMax slice" role="img" aria-label="House showing the surfaces you selected as clean"></svg></div>
+<div class="res">
+<div class="lbl">Your estimated price</div>
+<div class="price" id="price">$0</div>
+<ul class="lines" id="lines"></ul>
+<button class="cta" id="bookBtn" type="button">Book my free exact quote</button>
+<p class="small">Final price confirmed on site. Ranges reflect sample rates for this demo.</p>
+</div>
+<form class="book" id="book" novalidate>
+<input id="fName" placeholder="Name" autocomplete="off" required>
+<input id="fPhone" placeholder="Phone" autocomplete="off" required>
+<input id="fAddr" placeholder="Street address" autocomplete="off">
+<button class="cta" type="submit">Send request</button>
+</form>
+<div class="done" id="done"><strong>Request received.</strong> In the real version the owner gets this lead instantly. Scroll down to see what they see.</div>
+</aside>
+</div></main>
+
+<style>
+.owner{background:var(--panel);border-top:1px solid var(--line)}
+.owner h2{font-size:clamp(28px,3vw,36px);margin-bottom:6px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:20px}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px}
+.box h3{font-size:20px;margin-bottom:10px}
+.mail{font-size:15px}
+.mail .row{display:flex;gap:10px;padding:4px 0;border-bottom:1px solid var(--line)}
+.mail .row b{width:6.5em;flex:none;color:var(--mut);font-weight:500}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:500;font-size:14px}
+td input{width:5.2em;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);text-align:right}
+.reset{margin-top:12px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px}
+.stat{border-left:4px solid var(--aqua);padding:4px 12px}
+.stat .v{font-family:Archivo,sans-serif;font-weight:800;font-size:30px;white-space:nowrap}
+.stat .k{color:var(--mut);font-size:14px}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="owner band"><div class="wrap">
+<h2>What the owner sees</h2>
+<p class="lead">Every quote becomes a named lead in the owner's inbox, and the owner sets the prices. Change a rate below and the calculator above updates.</p>
+<div class="grid2">
+<div class="box"><h3>New lead alert</h3><div class="mail" id="mail"></div></div>
+<div class="box"><h3>Pricing rules</h3><div class="scroll"><table id="rules"></table></div><button class="reset" id="reset" type="button">Reset to sample rates</button></div>
+</div>
+<div class="box" style="margin-top:24px"><h3>Monthly report</h3><p class="small" style="margin-top:0">Sample numbers for the made-up company.</p><div class="stats">
+<div class="stat"><div class="v">214</div><div class="k">quotes viewed</div></div>
+<div class="stat"><div class="v">63</div><div class="k">leads captured</div></div>
+<div class="stat"><div class="v">$27,400</div><div class="k">value of quoted jobs</div></div>
+<div class="stat"><div class="v">41</div><div class="k">follow-up emails sent</div></div>
+</div></div>
+</div></section>
+
+<script>
+{
+const BASE=[
+ {id:'house',name:'House wash',unit:'sq ft of home',lo:.18,hi:.24,min:249,size:2200,minS:800,maxS:6000,step:100},
+ {id:'drive',name:'Driveway and walkways',unit:'sq ft of concrete',lo:.15,hi:.22,min:129,size:600,minS:100,maxS:3000,step:50},
+ {id:'roof',name:'Roof soft wash',unit:'sq ft of roof',lo:.30,hi:.40,min:399,size:2400,minS:800,maxS:6000,step:100},
+ {id:'win',name:'Window cleaning',unit:'windows',lo:8,hi:12,min:149,size:20,minS:4,maxS:80,step:1},
+ {id:'deck',name:'Deck or fence',unit:'sq ft',lo:.45,hi:.65,min:149,size:300,minS:50,maxS:1500,step:25}];
+let R=BASE.map(s=>({...s}));
+const st={house:true,drive:true,roof:false,win:false,deck:false};
+let stories=1;
+const $=id=>document.getElementById(id);
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+const r5=n=>Math.round(n/5)*5;
+const fmt=s=>s.size.toLocaleString('en-US')+' '+s.unit;
+function renderSvcs(){
+ $('svcs').innerHTML=R.map(s=>`<div class="svc ${st[s.id]?'on':''}" id="b-${s.id}">
+ <label class="head"><input type="checkbox" id="c-${s.id}" ${st[s.id]?'checked':''}><span class="name">${s.name}</span><span class="from">from ${money(s.min)}</span></label>
+ <div class="opts"><label for="r-${s.id}">Size</label><input type="range" id="r-${s.id}" min="${s.minS}" max="${s.maxS}" step="${s.step}" value="${s.size}"><output id="o-${s.id}">${fmt(s)}</output>
+ ${s.id==='house'?`<div class="seg" role="group" aria-label="Stories">${[1,2,3].map(n=>`<button type="button" data-st="${n}" aria-pressed="${n===stories}">${n} ${n>1?'stories':'story'}</button>`).join('')}</div>`:''}</div></div>`).join('');
+ R.forEach(s=>{
+  $('c-'+s.id).addEventListener('change',e=>{st[s.id]=e.target.checked;$('b-'+s.id).classList.toggle('on',st[s.id]);calc()});
+  $('r-'+s.id).addEventListener('input',e=>{s.size=+e.target.value;$('o-'+s.id).textContent=fmt(s);calc()});
+ });
+ document.querySelectorAll('[data-st]').forEach(b=>b.addEventListener('click',()=>{stories=+b.dataset.st;document.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-pressed',x===b));calc()}));
+}
+function lineFor(s){
+ const mult=s.id==='house'?[1,1.15,1.3][stories-1]:1;
+ return {name:s.name,lo:Math.max(s.min,s.size*s.lo*mult),hi:Math.max(s.min*1.1,s.size*s.hi*mult)};
+}
+let last={lo:0,hi:0,items:[]};
+function calc(){
+ const items=R.filter(s=>st[s.id]).map(lineFor);
+ let lo=items.reduce((a,b)=>a+b.lo,0),hi=items.reduce((a,b)=>a+b.hi,0);
+ const bundle=items.length>=3;
+ if(bundle){lo*=.9;hi*=.9}
+ last={lo:r5(lo),hi:r5(hi),items,bundle};
+ $('price').textContent=items.length?money(last.lo)+' – '+money(last.hi):'$0';
+ $('lines').innerHTML=items.map(i=>`<li><span>${i.name}</span><span>${money(r5(i.lo))} – ${money(r5(i.hi))}</span></li>`).join('')+(bundle?'<li class="disc"><span>Bundle of 3+ services</span><span>10% off</span></li>':'')+(items.length?'':'<li><span>Pick at least one service</span><span></span></li>');
+ $('bookBtn').disabled=!items.length;
+ drawHouse();renderMail();
+}
+function drawHouse(){
+ const c=id=>st[id]?'clean':'dirty';
+ const col={clean:{wall:'#ffffff',roof:'#3f6fb6',conc:'#e9eef2',win:'#bfeaf3',deck:'#c9935a'},dirty:{wall:'#c9c4b2',roof:'#5b5a52',conc:'#9a978a',win:'#8f9a93',deck:'#6e5a45'}};
+ const w=col[c('house')].wall,r=col[c('roof')].roof,d=col[c('drive')].conc,g=col[c('win')].win,k=col[c('deck')].deck;
+ const winRects=[[150,128],[205,128],[150,90],[205,90]].slice(0,stories>1?4:2).map(([x,y])=>`<rect x="${x}" y="${y}" width="30" height="24" rx="2" fill="${g}" stroke="#0d1b2a" stroke-opacity=".25"/>`).join('');
+ const hY=stories>1?70:105;
+ const sp=['house','drive','roof','win','deck'].filter(x=>st[x]).length;
+ const sparkles=Array.from({length:sp*3},(_,i)=>{let s=(i+1)*16807%2147483647;const x=60+s%300,y=40+(s>>5)%130;return `<path d="M${x} ${y-6}L${x+2} ${y-2}L${x+6} ${y}L${x+2} ${y+2}L${x} ${y+6}L${x-2} ${y+2}L${x-6} ${y}L${x-2} ${y-2}Z" fill="#fff" opacity=".85"/>`}).join('');
+ $('house').innerHTML=`
+ <rect x="0" y="182" width="400" height="48" fill="#7fbf4d"/>
+ <ellipse cx="200" cy="188" rx="150" ry="8" fill="#000" opacity=".12"/>
+ <polygon points="120,186 250,186 330,230 70,230" fill="${d}"/>
+ <rect x="255" y="150" width="70" height="36" fill="${k}"/>
+ ${[0,1,2,3,4,5].map(i=>`<rect x="${258+i*11}" y="150" width="4" height="36" fill="#000" opacity=".12"/>`).join('')}
+ <rect x="120" y="${hY}" width="135" height="${186-hY}" fill="${w}" stroke="#0d1b2a" stroke-opacity=".2"/>
+ <rect x="120" y="${hY}" width="12" height="${186-hY}" fill="#000" opacity=".06"/>
+ <polygon points="108,${hY+2} 187,${hY-48} 267,${hY+2}" fill="${r}"/>
+ <polygon points="187,${hY-48} 267,${hY+2} 240,${hY+2}" fill="#000" opacity=".12"/>
+ <rect x="176" y="150" width="24" height="36" fill="#0a63d1"/>
+ ${winRects}${sparkles}`;
+}
+function renderMail(){
+ const n=$('fName').value.trim()||'(name from form)',p=$('fPhone').value.trim()||'(phone from form)',a=$('fAddr').value.trim()||'(address from form)';
+ const rows=[['From','Your website quote'],['Customer',n],['Phone',p],['Address',a],['Services',last.items.map(i=>i.name).join(', ')||'None picked'],['Quoted',last.items.length?money(last.lo)+' – '+money(last.hi):'$0'],['Next step','Call within 1 hour; follow-up emails start tomorrow']];
+ $('mail').innerHTML=rows.map(([k,v])=>`<div class="row"><b>${k}</b><span class="v"></span></div>`).join('');
+ [...$('mail').querySelectorAll('.v')].forEach((el,i)=>el.textContent=rows[i][1]);
+}
+function renderRules(){
+ const unitShort={house:'/sq ft',drive:'/sq ft',roof:'/sq ft',win:'/window',deck:'/sq ft'};
+ $('rules').innerHTML='<thead><tr><th>Service</th><th>Low</th><th>High</th><th>Minimum</th></tr></thead><tbody>'+R.map(s=>`<tr><td>${s.name} <span class="small">${unitShort[s.id]}</span></td>
+ <td><input type="number" step="0.01" min="0" id="lo-${s.id}" value="${s.lo}" aria-label="${s.name} low rate"></td>
+ <td><input type="number" step="0.01" min="0" id="hi-${s.id}" value="${s.hi}" aria-label="${s.name} high rate"></td>
+ <td><input type="number" step="1" min="0" id="mn-${s.id}" value="${s.min}" aria-label="${s.name} minimum"></td></tr>`).join('')+'</tbody>';
+ R.forEach(s=>{
+  [['lo','lo'],['hi','hi'],['mn','min']].forEach(([p,key])=>$(p+'-'+s.id).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isNaN(v)&&v>=0){s[key]=v;if(key==='min'){const f=document.querySelector('#b-'+s.id+' .from');if(f)f.textContent='from '+money(v)}calc()}}));
+ });
+}
+$('bookBtn').addEventListener('click',()=>{$('book').classList.add('show');$('bookBtn').style.display='none';$('fName').focus()});
+['fName','fPhone','fAddr'].forEach(id=>$(id).addEventListener('input',renderMail));
+$('book').addEventListener('submit',e=>{e.preventDefault();if(!$('fName').value.trim()||!$('fPhone').value.trim()){$('fName').value.trim()?$('fPhone').focus():$('fName').focus();return}
+ $('book').classList.remove('show');$('done').classList.add('show');renderMail()});
+$('reset').addEventListener('click',()=>{const keep=Object.fromEntries(R.map(s=>[s.id,s.size]));R=BASE.map(s=>({...s,size:keep[s.id]}));renderSvcs();renderRules();calc()});
+renderSvcs();renderRules();calc();
+}
+</script>
+</body>
+</html>
